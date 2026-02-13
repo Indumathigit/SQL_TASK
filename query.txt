@@ -1,0 +1,135 @@
+create table customers (
+id INT AUTO_INCREMENT PRIMARY KEY,
+Name VARCHAR(50) ,
+Email VARCHAR(50),
+Address VARCHAR(50)
+);
+
+
+create table orders(
+id INT AUTO_INCREMENT PRIMARY KEY,
+customer_id  INT ,                             
+order_date DATE ,
+total_amount INT 
+);
+
+create table products(
+id INT AUTO_INCREMENT PRIMARY KEY,
+Product_name VARCHAR(50),
+price INT,
+description VARCHAR(200)
+);
+
+
+
+INSERT INTO customers (Name, Email, Address) VALUES
+('Indumathi', 'indu@example.com', '123 main road, Chennai'),
+('Yazh mozhi', 'yazh@example.com', '456 cross cut street Madurai'),
+('poppy Diah', 'diah@example.com', '4879 cross  Road Salem'),
+('Aadh vikka', 'aadhvi@example.com', '789 Junction Rd, Coimbatore');
+
+
+INSERT INTO products (Product_name, price, description) VALUES
+('Product A', 200.00, 'A cute unicorn toy'),
+('Product B', 100.00, 'Stationary items'),
+('Product C', 40.00, 'Unique crafted item'),
+('Product D', 50.00, 'Medicine box'),
+('Product E', 80.00, 'Universal Kit box');
+
+
+
+
+
+INSERT INTO orders (customer_id, order_date, total_amount) VALUES
+(1, '2026-02-10', 100.00),
+(2, '2026-02-05', 200.00),
+(3, '2026-01-20', 150.00),
+(1, '2026-02-12', 280.00),
+(2, '2026-02-08', 180.00);
+-- 9 Normalize the database by creating a separate table for order items and updating the orders table to reference the order_items table.
+CREATE TABLE order_items (
+id INT AUTO_INCREMENT PRIMARY KEY,
+order_id INT,
+product_id INT,
+quantity INT,
+FOREIGN KEY (order_id) REFERENCES orders(id),
+FOREIGN KEY (product_id) REFERENCES products(id)
+);
+INSERT INTO order_items (order_id, product_id, quantity) VALUES
+(1, 1, 2),
+(2, 2, 1),
+(3, 3, 1),
+(4, 1, 3),
+(5, 4, 1);
+SELECT * FROM order_items;
+
+
+
+-- 1. Retrieve all customers who have placed an order in the last 30 days.
+-- As all customers placed orders in last 30 days , the displayed results contains all cutomers details
+
+SELECT Name, Email, Address
+FROM customers
+JOIN orders ON customers.id = orders.customer_id
+WHERE orders.order_date > '2026-01-14';
+
+
+   -- 2 .Get the total amount of all orders placed by each customer.alter
+   
+SELECT name, SUM(total_amount) AS total_spent
+FROM customers
+JOIN orders ON customers.id = orders.customer_id
+GROUP BY name;
+
+
+-- 3 Update the price of Product C to 45.00.
+
+UPDATE products SET price = 45.00
+where Product_name = 'Product C';
+
+Select * from products;
+
+
+-- 4 .Add new column to save discounts
+
+ALTER TABLE products 
+ADD COLUMN discount decimal(5,2);
+
+UPDATE products SET discount = 20.00 WHERE id = 1;
+UPDATE products SET discount = 30.00 WHERE id = 2;
+UPDATE products SET discount = 10.00 WHERE id = 3;
+UPDATE products SET discount = 25.00 WHERE id = 4;
+UPDATE products SET discount = 50.00 WHERE id = 5;
+
+Select * from products;
+
+-- 5 Retrieve the top 3 products with the highest price.
+select * from products 
+order by price desc
+limit 3 ;
+
+-- 6 Get the names of customers who have ordered Product A.
+
+SELECT DISTINCT customers.Name
+FROM customers
+JOIN orders ON customers.id = orders.customer_id
+JOIN order_items ON orders.id = order_items.order_id
+JOIN products ON order_items.product_id = products.id
+WHERE products.Product_name = 'Product A';
+
+-- 7 Join the orders and customers tables to retrieve the customer's name and order date for each order. 
+SELECT Name, order_dates
+FROM orders
+JOIN customers ON orders.customer_id = customers.id;
+
+-- 8 Retrieve the orders with a total amount greater than 150.00.
+
+SELECT *
+FROM orders
+where total_amount > 150;
+
+-- 10 Retrieve the average total of all orders.
+
+-- Average order value
+SELECT AVG(total_amount) AS average_order_total 
+FROM orders;
